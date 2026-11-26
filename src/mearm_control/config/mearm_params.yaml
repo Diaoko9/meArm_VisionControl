@@ -1,0 +1,22 @@
+mearm_hardware_driver:
+  ros__parameters:
+    home_base_deg: 90.0
+    home_shoulder_deg: 90.0
+    home_elbow_deg: 90.0
+    home_gripper_deg: 12.5
+    min_arm_deg: 15.0
+    max_arm_deg: 165.0
+    min_gripper_deg: 0.0
+    max_gripper_deg: 25.0
+
+mearm_kinematics:
+  ros__parameters:
+    L0: 68.0
+    L1: 80.0
+    L2: 80.0
+    L3: 58.0
+    home_base_deg: 90.0
+    home_shoulder_deg: 90.0
+    home_elbow_deg: 90.0
+    min_arm_deg: 15.0
+    max_arm_deg: 165.0
