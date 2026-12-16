@@ -17,6 +17,8 @@ The current meshes were generated automatically from the flat laser-cut file. Ea
 
 The kinematic lengths L1 = L2 = 80 mm are exact. L0 and L3 are still guesses.
 
+> Before measuring anything, make sure the servos were **centred before assembly**, or that their trims are known. See [README §7.0](../README.md#70-before-or-right-after-assembly-centre-the-servos).
+
 ---
 
 ## 2. Starting material
@@ -30,6 +32,43 @@ The kinematic lengths L1 = L2 = 80 mm are exact. L0 and L3 are still guesses.
 \* The PDF is not in the repo. Download it from [github.com/mearm/mearm](https://github.com/mearm/mearm) at `hardware/Robot Chassis/v3/MeArmV3.pdf`.
 
 FreeCAD **1.0 or newer** is recommended, because it has the built-in *Assembly* workbench (`sudo snap install freecad` or the AppImage from freecad.org).
+
+---
+
+## 2a. Which part goes to which URDF link
+
+The table maps the parts of the official assembly manual ([MeArmV3.pdf](https://github.com/mearm/mearm/blob/master/hardware/Robot%20Chassis/v3/MeArmV3.pdf), page numbers below) to the STL files in `meshes/parts/` and to the URDF link they belong to. Group the parts of one link together in FreeCAD and export them as one mesh (§4.3).
+
+**Confidence column:**
+- ✓ = confirmed by both the DXF geometry (hole spacing, slots, `#` label) and the manual picture.
+- ~ = likely. Check it against the manual page before relying on it.
+
+| URDF link | Parts (manual description → `meshes/parts/*.stl`) | Manual page | Conf. |
+|---|---|---|---|
+| **base_link** (fixed) | **Full base:** white rectangular plate with a large window → `base_plate_26` (#26), the black **ServoPCB** (not in the DXF, see `ServoPCB.kicad_pcb` in the MeArm repo), 4 rubber feet | 6, 19 | ✓ |
+|  | **Simple base (no PCB):** solid plate with one curved edge → `base_plate_lower`. *The red arm built for this project appears to use this variant.* | 19 (left picture) | ✓ |
+|  | Base servo body (horn points down/up into the turret) | 6 | ✓ |
+| **turret_link** (rotates with base) | White "fin" with two hooks that sits on the base servo horn → `part_01` (#1) | 6 | ✓ |
+|  | 2 × white walls with the MeArm logo → `part_02_a`, `part_02_b` (#2) | 7 | ✓ |
+|  | 2 × white cross bars → `part_03_a`, `part_03_b` (#3, 52.5 mm hole spacing) | 7 | ✓ |
+|  | 2 × blue side plates with the servo window → `side_plate_left`, `side_plate_right` | 8 | ✓ |
+|  | Shoulder and elbow servos + their white clamp frames | 15, 16 | ~ (clamp ≈ `part_17_a/b`, #17) |
+| **upper_arm_link** (shoulder) | Blue upright with rectangular slots → `upper_arm_link_a` (80.0 mm between pivots) | 9 | ✓ |
+|  | 2 × white comb / spacer pieces that clip onto the upright | 9 | ~ (`part_07_servo_frame` #7, `part_08_a/b` #8) |
+|  | Second upright with a long slot (driven by the shoulder horn) → `upper_arm_link_b` | 12 | ~ |
+| **forearm_link** (elbow) | Long main bar, 3 holes (35 mm rear lever + 80 mm) → `forearm_main` | 10 | ✓ |
+| *parallel link: elbow drive* (absolute angle θe or θs, see §7) | White horn link with a round hole → `part_11_elbow_horn_link` (#11) and white slotted piece → `part_21` (#21). Together they connect the elbow servo horn to the forearm's rear lever. | 11 | ✓ (#11), ~ (#21) |
+|  | 80 mm rods of the elbow parallelogram → two of `link_80_a…d` | 10, 11 | ✓ |
+| *parallel link: level-keeping* (absolute angle 0 or θe) | White triangle at the top of the upright → `part_15_wrist_triangle` (#15) | 12, 13 | ✓ |
+|  | Long rod from the triangle to the gripper → remaining `link_80_*` | 13 | ✓ |
+| **gripper_link** (level) | White oval servo frame(s) around the gripper servo → `part_18` (#18) | 16, 17 | ~ |
+|  | White plate with the large round hole (bottom of the gripper) → `part_24_gripper_mount` (#24) | 18 | ✓ |
+|  | Small blue pieces that link the gripper to the forearm and the level rod → `gripper_part_24`, `gripper_part_28` | 17, 18 | ~ |
+|  | Gripper servo: **mounted on top**, horn pointing **down** to the jaws | 16, 17, 18 | ✓ |
+| **finger_left_link / finger_right_link** | 2 × blue toothed jaws (geared to each other) → `gripper_jaw_left`, `gripper_jaw_right` | 18 | ✓ |
+| *(hardware)* | `small_*`: washers and spacers (e.g. the round spacer on page 15) | 15 | ~ |
+
+> The exact composition of the elbow-drive and level-keeping parallelograms (which `link_80_*` goes where) should be confirmed on the real arm. Each rod's absolute angle follows the rule in §7.
 
 ---
 
@@ -91,7 +130,7 @@ If the real jaw pivots are elsewhere, change `finger_dx` and `finger_back` in th
 ### 4.2 Assemble
 1. Open the **Assembly** workbench and create an assembly.
 2. Ground the base plate. Put the **base rotation axis on the global Z axis**, with the desk at Z = 0 and the arm facing **+Y**.
-3. Add the parts following the manual. Use *Revolute* joints at every screw/pivot, and *Fixed* joints where parts are screwed together.
+3. Add the parts following the manual (use the part table in [§2a](#2a-which-part-goes-to-which-urdf-link)). Use *Revolute* joints at every screw/pivot, and *Fixed* joints where parts are screwed together.
 4. Put the arm in the **home pose** (upper arm vertical, forearm horizontal, gripper level).
 5. **Measure, while you are here:**
    - **L0** = height of the shoulder pivot axis above the desk
@@ -204,6 +243,8 @@ Copy the numbers into that link's `<inertial>` block, and add about 9 g for ever
 
 ## 9. Checklist
 
+- [ ] Servos centred before assembly, or trims measured ([README §7.0](../README.md#70-before-or-right-after-assembly-centre-the-servos))
+- [ ] Base variant identified (full base with PCB → `base_plate_26`, simple base → `base_plate_lower`)
 - [ ] Assembly built with the base axis on Z and the desk at Z = 0, facing +Y
 - [ ] L0, L3 and the shoulder offset measured in CAD **and** with a caliper
 - [ ] One STL per link, origin on its pivot, exported in the **zero pose**

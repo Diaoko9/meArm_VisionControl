@@ -282,6 +282,49 @@ In RViz, the **yellow dot** is the controller's own FK (`/mearm/tip_position`) a
 
 Do this once on the built plexiglass arm before any vision work. Calibration errors cannot be corrected later in the vision pipeline.
 
+### 7.0 Before (or right after) assembly: centre the servos
+
+The official manual (page 4) insists on this: **set every servo to its centre position *before* fitting the horn and assembling the arm.** If you skip it, the joint limits and the IK no longer match the real arm, and you have to take parts off again later.
+
+**Why it matters here:** the whole software stack assumes that a servo command of **90° (1500 µs)** puts each joint in its reference pose:
+
+| Joint | Servo command | Expected physical pose (manual p. 4) |
+|---|---|---|
+| base | 90° | arm points straight forward (+Y) |
+| shoulder | 90° | upper arm **vertical** (horn vertical) |
+| elbow | 90° | forearm **horizontal** (horn vertical) |
+| gripper | 25° | jaws just **closed** (calibrated range: 0° = open … 25° = closed) |
+
+**How to centre the servos with the existing code** (Raspberry Pi, `pigpiod` running, horns removed):
+
+```bash
+ros2 run mearm_control hardware_driver
+```
+
+At start-up the driver drives every servo to its home pose (90 / 90 / 90, gripper 12.5°). Then:
+1. Fit the shoulder and elbow horns **vertical** and the base horn as shown on manual p. 4. Use the spline position closest to the picture.
+2. For the gripper, move the jaws to *closed*, then fit the horn while the servo is at 25°. You can send it there with `ros2 topic pub --once /mearm/joint_commands std_msgs/msg/Float64MultiArray "{data: [90, 90, 90, 25, 1.0]}"`.
+3. The driver cuts the PWM of the base and gripper after each move (anti-jitter). The servo stays where it was, so it can still be fitted afterwards.
+
+**Already assembled without centring?** You don't have to take the arm apart. Measure the error and store it as a **trim** instead:
+1. Command `[90, 90, 90, 12.5]`.
+2. For each joint, find the servo angle that gives the expected pose from the table above. For example, if the upper arm is only vertical at 93°, then `home_shoulder_deg: 93.0`.
+3. Write the values into `mearm_kinematics` in `mearm_params.yaml`. The IK, FK and URDF all apply the trim automatically.
+4. A spline step on the horn is about 10–15°. If a trim comes out larger than ~10°, it is better to refit the horn one tooth over.
+
+**Check the direction of rotation too.** The FK/IK assumes the directions below. A servo mounted mirrored inverts its direction, and a trim cannot fix that.
+
+| Command | Expected motion |
+|---|---|
+| base 90° → 120° | arm turns towards the **left** (counter-clockwise seen from above) |
+| shoulder 90° → 110° | upper arm tilts **backwards** (away from the gripper) |
+| elbow 90° → 110° | forearm tip moves **up** |
+| gripper 25° → 0° | jaws **open** |
+
+If one of these moves the wrong way, write it down and report it. It then needs a direction (sign) parameter in the driver/IK rather than a trim.
+
+### 7.1 Calibration steps
+
 1. **Servo centres (trim).** Command `[90, 90, 90, 12.5]`. If a joint is not geometrically at its nominal angle, find the servo angle that *is*, for example shoulder vertical at 93°. Write it into `mearm_kinematics/home_shoulder_deg`, and do the same for base and elbow. The launch files pass the trim to the URDF side automatically.
 2. **L0.** Measure from the desk to the centre of the shoulder pivot screw with a caliper.
 3. **L3.** Measure from the centre of the wrist pivot to the point between the jaws where you want to grasp.
@@ -336,7 +379,7 @@ Byte order is big-endian (S7 native). Because the bridge only publishes `/mearm/
 ## 10. Roadmap: what to do next
 
 ### Phase 1: Calibrate and consolidate (short)
-- [ ] Calibrate L0, L3, the servo trims and the gripper on the real arm (§7)
+- [ ] Check servo centring and rotation directions (§7.0), then calibrate L0, L3, the servo trims and the gripper (§7.1)
 - [ ] Build the FreeCAD assembly of the real arm and replace the approximate meshes ([guide](docs/FREECAD_TO_URDF.md))
 - [ ] Run `bringup.launch.py use_mock:=false` on the Pi and confirm that RViz on the laptop mirrors the real arm
 - [ ] Clean up the legacy root scripts (see the table above) and move the PLC bridge, monitor and CLI into a package
