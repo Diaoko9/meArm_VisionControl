@@ -1,0 +1,65 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid (5 cm)
+      Enabled: true
+      Cell Size: 0.05
+      Plane Cell Count: 12
+      Reference Frame: <Fixed Frame>
+      Value: true
+    - Class: rviz_default_plugins/RobotModel
+      Name: MeArm
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+      Alpha: 1
+      Visual Enabled: true
+      Collision Enabled: false
+      Value: true
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: false
+      Marker Scale: 0.05
+      Show Names: true
+      Value: false
+    - Class: rviz_default_plugins/PointStamped
+      Name: tip_position (FK from controller)
+      Enabled: true
+      Topic:
+        Value: /mearm/tip_position
+      Color: 255; 200; 0
+      Radius: 0.006
+      History Length: 1
+      Value: true
+  Enabled: true
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: base_link
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Measure
+    - Class: rviz_default_plugins/PublishPoint
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 0.55
+      Focal Point:
+        X: 0
+        Y: 0.05
+        Z: 0.07
+      Pitch: 0.45
+      Yaw: 3.9
+      Target Frame: <Fixed Frame>
+    Saved: ~
+Window Geometry:
+  Height: 850
+  Width: 1300

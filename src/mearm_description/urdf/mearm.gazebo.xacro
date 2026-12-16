@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<!-- Gazebo Harmonic (gz sim 8) + gz_ros2_control for the MeArm. Included by mearm.urdf.xacro when sim_gazebo:=true.
+     All six URDF joints get a position command interface. The real wrist is passive (parallelogram) and the
+     right jaw is gear-coupled; gz_servo_bridge commands them with the same maths, so the simulated arm moves
+     exactly like the real one. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- bolt the base to the desk -->
+  <link name="world"/>
+  <joint name="world_to_base" type="fixed">
+    <parent link="world"/><child link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:macro name="pos_joint" params="name initial">
+    <joint name="${name}">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">${initial}</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- initial values = home pose 90/90/90, gripper 12.5 deg -->
+  <ros2_control name="MeArmGazebo" type="system">
+    <hardware><plugin>gz_ros2_control/GazeboSimSystem</plugin></hardware>
+    <xacro:pos_joint name="base_yaw_joint" initial="0.0"/>
+    <xacro:pos_joint name="shoulder_joint" initial="${pi/2}"/>
+    <xacro:pos_joint name="elbow_joint" initial="${-pi/2}"/>
+    <xacro:pos_joint name="wrist_joint" initial="0.0"/>
+    <xacro:pos_joint name="finger_left_joint" initial="${12.5*pi/180}"/>
+    <xacro:pos_joint name="finger_right_joint" initial="${-12.5*pi/180}"/>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find mearm_description)/config/gz_controllers.yaml</parameters>
+      <!-- joint_state_broadcaster is remapped to /mearm/urdf_joint_states by the spawner in gazebo.launch.py;
+           /joint_states stays servo-space (published by gz_servo_bridge) exactly like on the real robot -->
+    </plugin>
+  </gazebo>
+
+  <gazebo reference="base_link"><material>Gazebo/Blue</material></gazebo>
+</robot>
