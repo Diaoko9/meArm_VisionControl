@@ -1,6 +1,8 @@
 # mearm_description
 
-URDF, 3D meshes, RViz setup and a mock hardware driver for the **MeArm V3.0**.
+URDF, 3D meshes, RViz setup, a mock hardware driver and a Gazebo Harmonic simulation for the **MeArm V3.0**.
+
+> For the overall architecture, conventions, calibration procedure and roadmap, see the [repository README](../../README.md).
 
 The meshes are generated from the official laser-cut file `MeArmV3.dxf`
 ([github.com/mearm/mearm](https://github.com/mearm/mearm), CC BY-SA 3.0) by extruding every part
@@ -41,7 +43,7 @@ to 3 mm acrylic. Masses and inertias are computed from those meshes (acrylic 119
 
 ```bash
 sudo apt install ros-jazzy-xacro ros-jazzy-robot-state-publisher ros-jazzy-joint-state-publisher-gui ros-jazzy-rviz2
-cd ~/meArm_VisionControl && colcon build --symlink-install && source install/setup.bash
+cd <repo root> && colcon build --symlink-install && source install/setup.bash
 
 # 1) look at the model, move joints with sliders
 ros2 launch mearm_description display.launch.py
