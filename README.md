@@ -54,6 +54,8 @@ Key measurements taken from the DXF: **L1 = L2 = 80.0 mm**. This is the pivot-ho
 ```text
 meArm_VisionControl/
 ├── README.md                         ← this file
+├── docs/
+│   └── FREECAD_TO_URDF.md            ← how to build an accurate FreeCAD assembly and plug it into the URDF
 ├── src/                              ← ROS 2 workspace sources (build with colcon from the repo root)
 │   ├── mearm_control/                ← REAL ROBOT: driver + kinematics (ament_python)
 │   │   ├── mearm_control/
@@ -326,7 +328,7 @@ Byte order is big-endian (S7 native). Because the bridge only publishes `/mearm/
 | `smooth_multiAxis.py` drives the gripper to 65–105° (calibrated range is 0–25°) | Can stall or strain the gripper servo | Fix the values or delete the old test. |
 | `smoth_single.py` duplicates `smooth_single.py` (typo, 300 Hz) | Clutter | Delete it. |
 | Mixed `lgpio` / `pigpio` test scripts | Confusing | Standardise on pigpio, which is what the driver uses. |
-| Visual meshes are approximate: main links, side plates, gripper mount and jaws are placed on their real pivots, but the small linkage parts are not drawn | Cosmetic only, kinematics are exact | Assemble properly in FreeCAD and export link meshes. |
+| Visual meshes are approximate: main links, side plates, gripper mount and jaws are placed on their real pivots, but the small linkage parts are not drawn | Cosmetic only, kinematics are exact | Assemble properly in FreeCAD and export link meshes, following [docs/FREECAD_TO_URDF.md](docs/FREECAD_TO_URDF.md). |
 | `finger_gain` is a guess | RViz jaw opening is not exact | Tune it (§7.6). |
 
 ---
@@ -335,6 +337,7 @@ Byte order is big-endian (S7 native). Because the bridge only publishes `/mearm/
 
 ### Phase 1: Calibrate and consolidate (short)
 - [ ] Calibrate L0, L3, the servo trims and the gripper on the real arm (§7)
+- [ ] Build the FreeCAD assembly of the real arm and replace the approximate meshes ([guide](docs/FREECAD_TO_URDF.md))
 - [ ] Run `bringup.launch.py use_mock:=false` on the Pi and confirm that RViz on the laptop mirrors the real arm
 - [ ] Clean up the legacy root scripts (see the table above) and move the PLC bridge, monitor and CLI into a package
 - [ ] Merge `feat/urdf-gazebo-sim` into `main`
@@ -357,7 +360,7 @@ Byte order is big-endian (S7 native). Because the bridge only publishes `/mearm/
 - **ros2_control on the real robot:** replace the custom driver with a `hardware_interface::SystemInterface` (pigpio). Real and Gazebo would then share one controller stack.
 - **MoveIt 2:** motion planning with collision objects. The URDF is already suitable. A custom IK plugin would be needed because of the parallel linkage.
 - **Electronics (KiCad):** the official `ServoPCB.kicad_pcb` only distributes power. A small HAT with a PCA9685 PWM driver and a separate 5–6 V regulator would remove servo jitter and brown-outs caused by the Pi supply.
-- **Mechanics (FreeCAD):** a camera mount and a rigid base plate that fixes the camera ↔ arm geometry, designed against `meshes/parts/`.
+- **Mechanics (FreeCAD):** an accurate assembly of the real arm (see [docs/FREECAD_TO_URDF.md](docs/FREECAD_TO_URDF.md)), a camera mount, and a rigid base plate that fixes the camera ↔ arm geometry.
 
 ---
 
