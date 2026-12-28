@@ -1,0 +1,55 @@
+DATA_BLOCK "DB_MeArm"
+{ S7_Optimized_Access := 'FALSE' }
+VERSION : 0.1
+NON_RETAIN
+   STRUCT
+      // Byte 0: Control Bits (Written by S7-1200 PLC / Qt 6.12 HMI)
+      Mode_Manual    : Bool := FALSE;   // DBX0.0: 1=Manual HMI Move, 0=Auto
+      Cmd_Use_XYZ    : Bool := TRUE;    // DBX0.1: 1=XYZ (mm), 0=Joint Angles (deg)
+      Execute_Move   : Bool := FALSE;   // DBX0.2: Rising Edge -> Execute Move
+      Cmd_Home       : Bool := FALSE;   // DBX0.3: Rising Edge -> Move to Home
+      Cmd_Pick_Start : Bool := FALSE;   // DBX0.4: Rising Edge -> Start Vision Pick
+      Cmd_Stop       : Bool := FALSE;   // DBX0.5: Rising Edge -> Stop Pick Sequence
+      Cmd_Grip_Open  : Bool := FALSE;   // DBX0.6: Rising Edge -> Open Gripper (90 deg)
+      Cmd_Grip_Close : Bool := FALSE;   // DBX0.7: Rising Edge -> Close Gripper (180 deg)
+
+      // Byte 1: Status Bits (Written by Raspi 4 ROS 2 Bridge)
+      Ros_Online     : Bool := FALSE;   // DBX1.0: 1=Raspi 4 Bridge Active
+      Obj_Detected   : Bool := FALSE;   // DBX1.1: 1=Object Visible in Pick Zone
+      Spare_Status_2 : Bool := FALSE;   // DBX1.2
+      Spare_Status_3 : Bool := FALSE;   // DBX1.3
+      Spare_Status_4 : Bool := FALSE;   // DBX1.4
+      Spare_Status_5 : Bool := FALSE;   // DBX1.5
+      Spare_Status_6 : Bool := FALSE;   // DBX1.6
+      Spare_Status_7 : Bool := FALSE;   // DBX1.7
+
+      // Bytes 2..31: Live Robot Telemetry (Written by Raspi 4)
+      Heartbeat      : Int  := 0;       // DBW2  : Watchdog Counter (0..32766)
+      Act_X          : Real := 0.0;     // DBD4  : Tip X (mm)
+      Act_Y          : Real := 138.0;   // DBD8  : Tip Y (mm)
+      Act_Z          : Real := 148.0;   // DBD12 : Tip Z (mm)
+      Act_Base       : Real := 90.0;    // DBD16 : Base Angle (deg)
+      Act_Shoulder   : Real := 90.0;    // DBD20 : Shoulder Angle (deg)
+      Act_Elbow      : Real := 90.0;    // DBD24 : Elbow Angle (deg)
+      Act_Gripper    : Real := 90.0;    // DBD28 : Gripper Angle (deg)
+
+      // Bytes 32..63: Command Setpoints (Written by PLC / Qt 6.12 HMI)
+      Cmd_X          : Real := 0.0;     // DBD32 : Target X (mm)
+      Cmd_Y          : Real := 120.0;   // DBD36 : Target Y (mm)
+      Cmd_Z          : Real := 80.0;    // DBD40 : Target Z (mm)
+      Cmd_Base       : Real := 90.0;    // DBD44 : Target Base (deg)
+      Cmd_Shoulder   : Real := 90.0;    // DBD48 : Target Shoulder (deg)
+      Cmd_Elbow      : Real := 90.0;    // DBD52 : Target Elbow (deg)
+      Cmd_Gripper    : Real := 90.0;    // DBD56 : Target Gripper (90..180 deg)
+      Cmd_Duration   : Real := 1.5;     // DBD60 : Move Duration (sec)
+
+      // Bytes 64..79: Vision Data & Color Filter
+      Cam_Obj_X        : Real := 0.0;   // DBD64 : Detected Object X (mm)
+      Cam_Obj_Y        : Real := 0.0;   // DBD68 : Detected Object Y (mm)
+      Cam_Obj_Z        : Real := 0.0;   // DBD72 : Detected Object Z (mm)
+      Cam_Obj_Color_ID : Int  := 0;     // DBW76 : 0=None,1=Red,2=Green,3=Blue,4=Yellow
+      Cmd_Color_Filter : Int  := 0;     // DBW78 : 0=Any, 1=Red,2=Green,3=Blue,4=Yellow
+   END_STRUCT;
+
+BEGIN
+END_DATA_BLOCK

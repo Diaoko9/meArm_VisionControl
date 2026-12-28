@@ -3,11 +3,24 @@ mearm_hardware_driver:
     home_base_deg: 90.0
     home_shoulder_deg: 90.0
     home_elbow_deg: 90.0
-    home_gripper_deg: 12.5
-    min_arm_deg: 15.0
-    max_arm_deg: 165.0
-    min_gripper_deg: 0.0
-    max_gripper_deg: 25.0
+    home_gripper_deg: 90.0
+    min_base_deg: 0.0
+    max_base_deg: 180.0
+    min_shoulder_deg: 45.0
+    max_shoulder_deg: 120.0
+    min_elbow_deg: 25.0
+    max_elbow_deg: 120.0
+    invert_shoulder: true
+    min_gripper_deg: 90.0
+    max_gripper_deg: 180.0
+    min_pulse_us: 500.0
+    max_pulse_us: 2500.0
+    control_rate_hz: 200.0
+    state_publish_rate_hz: 25.0
+    max_speed_deg_per_sec: 90.0
+    min_pw_step_us: 1
+    settle_time_sec: 0.25
+    detach_idle_joints: true
 
 mearm_kinematics:
   ros__parameters:
@@ -18,5 +31,59 @@ mearm_kinematics:
     home_base_deg: 90.0
     home_shoulder_deg: 90.0
     home_elbow_deg: 90.0
-    min_arm_deg: 15.0
-    max_arm_deg: 165.0
+    min_base_deg: 0.0
+    max_base_deg: 180.0
+    min_shoulder_deg: 45.0
+    max_shoulder_deg: 120.0
+    min_elbow_deg: 25.0
+    max_elbow_deg: 120.0
+    invert_shoulder: true
+
+mearm_camera_driver:
+  ros__parameters:
+    # -1 = auto-detect Logitech C270 (skips /dev/video0 Virtual Camera automatically)
+    device_id: -1
+    frame_width: 640
+    frame_height: 480
+    fps: 15.0
+    jpeg_quality: 75
+    target_color: "any"
+    min_contour_area_px: 150.0
+    max_contour_area_px: 80000.0
+    contact_y_ratio: 0.68
+    pick_z_mm: 80.0
+    ema_alpha: 0.45
+    show_gui: false
+    calibrate_gui: false
+    # 4 angled-view desk corners in image pixels [u1, v1, u2, v2, u3, v3, u4, v4]
+    # Order: 1=Far-Left, 2=Far-Right, 3=Near-Right, 4=Near-Left
+    calib_pixel_points: [410.0, 258.0, 424.0, 158.0, 474.0, 155.0, 462.0, 261.0]
+    # 4 reachable desk coordinates (mm) tuned for reversed Shld[45..120], Elbw[25..120] at Z=80mm:
+    calib_world_xy_mm: [-55.0, 140.0, 55.0, 140.0, 55.0, 95.0, -55.0, 95.0]
+    workspace_x_limits_mm: [-60.0, 60.0]
+    workspace_y_limits_mm: [90.0, 145.0]
+
+mearm_pick_and_place:
+  ros__parameters:
+    auto_pick: false
+    sort_by_color: false
+    approach_offset_z_mm: 35.0
+    open_gripper_deg: 90.0
+    close_gripper_deg: 180.0
+    home_joints_deg: [90.0, 90.0, 90.0, 90.0]
+    place_xyz_mm: [85.0, 100.0, 80.0]
+    place_left_xyz_mm: [-85.0, 100.0, 80.0]
+    stability_samples: 3
+    stability_tol_mm: 8.0
+
+mearm_plc_bridge:
+  ros__parameters:
+    plc_ip: "192.168.0.1"
+    plc_rack: 0
+    plc_slot: 1
+    db_number: 100
+    sync_rate_hz: 10.0
+    sim_mode: false
+    home_joints_deg: [90.0, 90.0, 90.0, 90.0]
+    open_gripper_deg: 90.0
+    close_gripper_deg: 180.0
